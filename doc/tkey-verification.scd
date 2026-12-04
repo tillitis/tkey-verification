@@ -30,7 +30,10 @@ The commands are as follows:
 	Automatically detect and sign a TKey using another TKey as the
 	vendor key.
 
-	The device port is autodected.
+	The device ports are autodetected. The vendor TKey is the one
+	with the USB serial number *activeserial*. TKeys with a USB
+	serial number in *ignoreserials* are left alone. There must be
+	exactly one other TKey, the one to sign.
 
 *show-pubkey*
 
@@ -74,6 +77,11 @@ activekey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILr61E/1ABXtB+gsEcGpn6kIQk9XxJwU
 
 # USB serial of TKey used for Sigsum submission
 activeserial: "8e7473ea-e464-45a4-8096-2e61ed0a748e"
+
+# Optional: USB serials of other TKeys that stay plugged in, like the
+# FIDO2 vendor TKey, which sign leaves alone.
+ignoreserials:
+  - "00000000-0000-0000-0000-000000000000"
 ```
 
 The *sign* command produces a submission file which is named after the

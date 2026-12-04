@@ -9,6 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/tillitis/tkey-verification/internal/appbins"
@@ -50,7 +52,7 @@ type Message struct {
 // the public key in conf.SubmitKey.
 func sign(conf Conf, verbose bool) error {
 	// Find the TKey serial ports to use, the submission port and the authenticate port.
-	subPort, authPort, err := getTKeys(conf.ActiveSerial)
+	subPort, authPort, err := getTKeys(conf.ActiveSerial, conf.IgnoreSerials)
 	if err != nil {
 		return fmt.Errorf("%w", err)
 	}
@@ -220,33 +222,46 @@ func writeSubmissionFile(signaturesDir string, appBin appbins.AppBin, message Me
 }
 
 // Find the submission TKey and the TKey to authenticate
-func getTKeys(activeSerial string) (*tkeyclient.SerialPort, *tkeyclient.SerialPort, error) {
+func getTKeys(activeSerial string, ignoreSerials []string) (*tkeyclient.SerialPort, *tkeyclient.SerialPort, error) {
 	devices, err := tkeyclient.GetSerialPorts()
 	if err != nil {
 		return nil, nil, fmt.Errorf("getting devices: %w", err)
 	}
 
-	if len(devices) > 2 {
-		return nil, nil, errors.New("too many devices")
-	}
+	return selectTKeys(devices, activeSerial, ignoreSerials)
+}
 
-	var vendorDev, verDev *tkeyclient.SerialPort
+// selectTKeys picks the submission TKey, with USB serial number
+// activeSerial, and the TKey to authenticate, which must be the only
+// other TKey whose serial number isn't in ignoreSerials.
+func selectTKeys(devices []tkeyclient.SerialPort, activeSerial string, ignoreSerials []string) (*tkeyclient.SerialPort, *tkeyclient.SerialPort, error) {
+	var vendorDevs, verDevs []tkeyclient.SerialPort
 
 	for _, d := range devices {
-		if d.SerialNumber == activeSerial {
-			vendorDev = &d
-		} else {
-			verDev = &d
+		switch {
+		case d.SerialNumber == activeSerial:
+			vendorDevs = append(vendorDevs, d)
+		case slices.Contains(ignoreSerials, d.SerialNumber):
+		default:
+			verDevs = append(verDevs, d)
 		}
 	}
 
-	if vendorDev == nil {
+	switch {
+	case len(vendorDevs) == 0:
 		return nil, nil, fmt.Errorf("no vendor device %v", activeSerial)
-	}
-
-	if verDev == nil {
+	case len(vendorDevs) > 1:
+		return nil, nil, fmt.Errorf("more than one vendor device %v", activeSerial)
+	case len(verDevs) == 0:
 		return nil, nil, errors.New("no device under verification")
+	case len(verDevs) > 1:
+		var serials []string
+		for _, d := range verDevs {
+			serials = append(serials, d.SerialNumber)
+		}
+		return nil, nil, fmt.Errorf("too many devices: more than one device under verification (%s); list TKeys to leave alone in ignoreserials",
+			strings.Join(serials, ", "))
 	}
 
-	return vendorDev, verDev, nil
+	return &vendorDevs[0], &verDevs[0], nil
 }

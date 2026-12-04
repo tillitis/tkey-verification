@@ -20,13 +20,17 @@ type FileConf struct {
 	AuthAppDigest string `yaml:"authappdigest"` // Digest of app for device authentication
 	ActiveKey     string `yaml:"activekey"`     // Submission public key - needs to be in data.go, too.
 	ActiveSerial  string `yaml:"activeserial"`  // Serial number of submission TKey
+	// Serial numbers of other TKeys that stay plugged in, like a
+	// FIDO2 vendor TKey, which sign leaves alone.
+	IgnoreSerials []string `yaml:"ignoreserials"`
 }
 
 type Conf struct {
-	AuthAppBin   appbins.AppBin     // App used for device authentication
-	SubmitKey    *sigsum.PubKey     // Submission public key
-	ActiveSerial string             // Serial number of submission TKey
-	Firmwares    firmware.Firmwares // All the known firmwares
+	AuthAppBin    appbins.AppBin     // App used for device authentication
+	SubmitKey     *sigsum.PubKey     // Submission public key
+	ActiveSerial  string             // Serial number of submission TKey
+	IgnoreSerials []string           // Serial numbers of TKeys to leave alone
+	Firmwares     firmware.Firmwares // All the known firmwares
 }
 
 func loadConfig(fn string) (Conf, error) {
@@ -71,6 +75,17 @@ func loadConfig(fn string) (Conf, error) {
 	}
 
 	conf.ActiveSerial = fileConf.ActiveSerial
+
+	for _, s := range fileConf.IgnoreSerials {
+		if s == "" {
+			return conf, errors.New("empty serial in ignoreserials")
+		}
+		if s == conf.ActiveSerial {
+			return conf, errors.New("activeserial is in ignoreserials")
+		}
+	}
+
+	conf.IgnoreSerials = fileConf.IgnoreSerials
 
 	// Get our firmwares. Needed to be able find the authenticating TKey
 	// device's firmware and verify that it's known.
