@@ -203,7 +203,7 @@ func CheckDomain(domain string) error {
 			return fmt.Errorf("%q isn't a domain name", domain)
 		}
 		for _, c := range label {
-			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
+			if (c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '-' {
 				return fmt.Errorf("%q isn't a lower-case domain name", domain)
 			}
 		}

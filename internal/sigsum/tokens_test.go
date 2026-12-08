@@ -39,7 +39,7 @@ func TestTokens(t *testing.T) {
 	}
 
 	var buf bytes.Buffer
-	if _, err := tokens.WriteTo(&buf); err != nil {
+	if _, err = tokens.WriteTo(&buf); err != nil {
 		t.Fatal(err)
 	}
 	parsed, err := ParseTokens(&buf)
