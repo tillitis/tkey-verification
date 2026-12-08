@@ -52,14 +52,7 @@ f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade
 2125-09-16T08:11:33+02:00
 `
 
-// Sigsum policy
-const PolicyStr = `log 4644af2abd40f4895a003bca350f9d5912ab301a49c77f13e5b6d905c20a5fe6 https://test.sigsum.org/barreleye
-
-witness poc.sigsum.org/nisse 1c25f8a44c635457e2e391d1efbca7d4c2951a0aef06225a881e46b98962ac6c
-
-group  demo-quorum-rule any poc.sigsum.org/nisse
-quorum demo-quorum-rule
-`
+const PolicyName = "sigsum-generic-2025-1"
 
 //////////////////////////////////////////////////////////////////////
 /// Firmwares

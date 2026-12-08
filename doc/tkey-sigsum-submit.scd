@@ -37,7 +37,7 @@ submit to a Sigsum log. The result is a verification file.
 
 ```
 $ tkey-sigsum-submit -m signatures -n processed -d verifications
-2025/09/10 10:23:23 [INFO] Attempting to submit checksum#1 to log: https://test.sigsum.org/barreleye
+2025/09/10 10:23:23 [INFO] Attempting to submit checksum#1 to log: https://seasalp.glasklar.is
 2025/09/10 10:23:23 [INFO] Attempting to retrieve proof for checksum#1
 ```
 

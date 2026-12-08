@@ -67,6 +67,9 @@ Sigsum transparency log.
 Use `tkey-sigsum-submit` to submit the submission files to the log,
 collect Sigsum proofs, and to produce verification files.
 
+The logs are the ones in the embedded Sigsum policy,
+`sigsum-generic-2025-1`.
+
 Finally, publish the verification files at the URL `tkey-verify` uses.
 For Tillitis, this is:
 
@@ -115,7 +118,7 @@ and the generated verification file. Then run `tkey-sigsum-submit`:
 $ mkdir processed-submissions
 $ mkdir verifications
 $ ./tkey-sigsum-submit -m signatures -n processed-submissions -d verifications
-2025/05/04 12:04:34 [INFO] Attempting to submit checksum#1 to log: https://test.sigsum.org/barreleye
+2025/05/04 12:04:34 [INFO] Attempting to submit checksum#1 to log: https://seasalp.glasklar.is
 2025/05/04 12:04:35 [INFO] Attempting to retrieve proof for checksum#1
 ```
 
@@ -168,8 +171,11 @@ There are some compiled-in assets. Most of these are in
   the constant `VendorPubKeys`.
 
 - Sigsum configuration including the Sigsum submit keys which replaces
-  the old vendor public keys, see the `SigsumConf` and `PolicyStr`
-  constants. See [Creating the Sigsum keys](#creating-the-sigsum-keys).
+  the old vendor public keys, see the `SigsumConf` constant, and the
+  Sigsum policy, `PolicyName`, the name of a builtin policy in
+  sigsum-go vetted by the Sigsum project, currently
+  `sigsum-generic-2025-1`. See [Creating the Sigsum
+  keys](#creating-the-sigsum-keys).
 
 - Known firmwares: Expected firmwares for all known TKey models from
   the vendor (first half of the Unique Device Identifier). See the
