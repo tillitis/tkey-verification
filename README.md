@@ -68,7 +68,30 @@ Use `tkey-sigsum-submit` to submit the submission files to the log,
 collect Sigsum proofs, and to produce verification files.
 
 The logs are the ones in the embedded Sigsum policy,
-`sigsum-generic-2025-1`.
+`sigsum-generic-2025-1`. For their rate limits, `tkey-sigsum-submit`
+sends Sigsum submit tokens from a file, `--tokens FILE`, made with
+`tkey-verification sign-tokens`. See the
+[Sigsum documentation](https://www.sigsum.org/) for submit tokens and
+rate limits.
+
+`sign-tokens` signs a token for each log in the policy with the
+rate-limit key: the key of `signer-v1.0.1`, loaded with a USS, on the
+app vendor TKey. It only signs with the TKey with the app vendor TKey's
+USB serial number, `AppVendorSerial` in `internal/data/data.go`, never
+the Sigsum vendor TKey. It writes the tokens to a new file and prints
+the DNS record with the rate-limit public key:
+
+```
+$ tkey-verification sign-tokens --domain sigsum.tillitis.se --tokens sigsum-tokens
+Signing the submit tokens with signer-v1.0.1 on the TKey with UDI ...
+Wrote the submit tokens for the 2 logs of the policy sigsum-generic-2025-1 to sigsum-tokens
+The logs look up the rate-limit key in this DNS record:
+_sigsum_v1.sigsum.tillitis.se. IN TXT "..."
+```
+
+Publish the DNS record, and give the tokens file to
+`tkey-sigsum-submit`, which checks that it has a valid token for every
+log in the policy before submitting.
 
 Finally, publish the verification files at the URL `tkey-verify` uses.
 For Tillitis, this is:
@@ -117,7 +140,7 @@ and the generated verification file. Then run `tkey-sigsum-submit`:
 ```
 $ mkdir processed-submissions
 $ mkdir verifications
-$ ./tkey-sigsum-submit -m signatures -n processed-submissions -d verifications
+$ ./tkey-sigsum-submit -m signatures -n processed-submissions -d verifications -t sigsum-tokens
 2025/05/04 12:04:34 [INFO] Attempting to submit checksum#1 to log: https://seasalp.glasklar.is
 2025/05/04 12:04:35 [INFO] Attempting to retrieve proof for checksum#1
 ```
@@ -173,8 +196,7 @@ There are some compiled-in assets. Most of these are in
 - Sigsum configuration including the Sigsum submit keys which replaces
   the old vendor public keys, see the `SigsumConf` constant, and the
   Sigsum policy, `PolicyName`, the name of a builtin policy in
-  sigsum-go vetted by the Sigsum project, currently
-  `sigsum-generic-2025-1`. See [Creating the Sigsum
+  sigsum-go, currently `sigsum-generic-2025-1`. See [Creating the Sigsum
   keys](#creating-the-sigsum-keys).
 
 - Known firmwares: Expected firmwares for all known TKey models from

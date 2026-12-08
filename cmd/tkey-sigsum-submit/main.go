@@ -28,7 +28,7 @@ var version string
 var le = log.New(os.Stderr, "", 0)
 
 func main() {
-	var verificationsDir, submissionsDir, processedSubmissionsDir string
+	var verificationsDir, submissionsDir, processedSubmissionsDir, tokensPath string
 	var helpOnly, versionOnly bool
 
 	pflag.CommandLine.SetOutput(os.Stderr)
@@ -39,6 +39,8 @@ func main() {
 		"Move submission data files to `DIRECTORY` after submission to log")
 	pflag.StringVarP(&verificationsDir, "verifications-dir", "d", "",
 		"Write verification data to a file  in `DIRECTORY` ")
+	pflag.StringVarP(&tokensPath, "tokens", "t", "",
+		"Send the Sigsum submit tokens in `FILE`, from tkey-verification sign-tokens")
 	pflag.BoolVar(&helpOnly, "help", false, "Output this help")
 	pflag.BoolVar(&versionOnly, "version", false, "Output version information")
 	pflag.Usage = usage
@@ -54,8 +56,8 @@ func main() {
 		os.Exit(0)
 	}
 
-	if verificationsDir == "" || submissionsDir == "" || processedSubmissionsDir == "" {
-		le.Printf("Missing arguments: -d, -m, -n\n\n")
+	if verificationsDir == "" || submissionsDir == "" || processedSubmissionsDir == "" || tokensPath == "" {
+		le.Printf("Missing arguments: -d, -m, -n, -t\n\n")
 		pflag.Usage()
 		os.Exit(1)
 	}
@@ -69,11 +71,17 @@ func main() {
 	var log sigsum.Log
 	log.MustDecodeEmbedded()
 
+	tokens, err := readTokens(tokensPath, log)
+	if err != nil {
+		le.Fatalf("Submit tokens: %v", err)
+	}
+
 	submit := SigsumSubmit{
 		submDir:     submissionsDir,
 		doneSubmDir: processedSubmissionsDir,
 		verDir:      verificationsDir,
 		log:         log,
+		tokens:      &tokens,
 	}
 
 	if err := submit.processSubmissions(); err != nil {
@@ -84,6 +92,8 @@ func main() {
 type SigsumSubmit struct {
 	submDir, verDir, doneSubmDir string
 	log                          sigsum.Log
+
+	tokens *sigsum.Tokens
 
 	// HTTPClient specifies the HTTP client to use when making requests to the
 	// log.  If nil, a default client is created.
@@ -145,6 +155,10 @@ func (s SigsumSubmit) processSubmissionFile(fn string) error {
 		Policy:     s.log.Policy,
 		HTTPClient: s.HTTPClient,
 	}
+	if s.tokens != nil {
+		submitConfig.Domain = s.tokens.Domain
+		submitConfig.RateLimitSigner = s.tokens.Signer()
+	}
 
 	proof, err := logDevice(submission.Request, submitConfig)
 	if err != nil {
@@ -192,6 +206,25 @@ func logDevice(req requests.Leaf, submitConfig submit.Config) (proof.SigsumProof
 	return proofs[0], nil
 }
 
+func readTokens(path string, log sigsum.Log) (sigsum.Tokens, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return sigsum.Tokens{}, fmt.Errorf("%w", err)
+	}
+	defer f.Close()
+
+	tokens, err := sigsum.ParseTokens(f)
+	if err != nil {
+		return sigsum.Tokens{}, fmt.Errorf("%s: %w", path, err)
+	}
+
+	if err := tokens.Check(log.Policy); err != nil {
+		return sigsum.Tokens{}, fmt.Errorf("%s: %w", path, err)
+	}
+
+	return tokens, nil
+}
+
 func usage() {
 	desc := fmt.Sprintf(`Usage: %s <flags>
 
@@ -200,6 +233,10 @@ directory and submits it to the log. Each submission file generates a
 corresponding verification file. The verification files are written to
 the "verifications-dir" directory, with the same name as the submission
 file.
+
+--tokens is needed. Make the tokens file with
+"tkey-verification sign-tokens", and publish the DNS TXT record it
+prints.
 `, progname)
 
 	le.Printf("%s\n\nFlags:\n%s\n", desc, pflag.CommandLine.FlagUsagesWrapped(86))

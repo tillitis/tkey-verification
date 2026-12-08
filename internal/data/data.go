@@ -54,6 +54,13 @@ f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade
 
 const PolicyName = "sigsum-generic-2025-1"
 
+const (
+	RateLimitAppTag    = "signer-v1.0.1"
+	RateLimitUSSPhrase = "sigsum submit token"
+)
+
+const AppVendorSerial = "a62d11b5-dc12-4840-abbb-f66685f07179"
+
 //////////////////////////////////////////////////////////////////////
 /// Firmwares
 //////////////////////////////////////////////////////////////////////

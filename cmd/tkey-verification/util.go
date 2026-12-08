@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/pflag"
 	"github.com/tillitis/tkey-verification/internal/appbins"
+	"github.com/tillitis/tkey-verification/internal/data"
 	"github.com/tillitis/tkey-verification/internal/firmware"
 	"github.com/tillitis/tkey-verification/internal/sigsum"
 	"github.com/tillitis/tkey-verification/internal/vendorkey"
@@ -70,7 +71,15 @@ Commands:
 		This includes public key, app tag, and app hash in the right format.
 
 		Use the flag --app to specify the path o the desired app to use, i.e.,
-		tkey-verification show-pubkey --app /path/to/app`, progname)
+		tkey-verification show-pubkey --app /path/to/app
+
+  sign-tokens	Signs a Sigsum submit token for each log in the policy with
+		the rate-limit key, made by %s with a USS on the app
+		vendor TKey, and writes them for tkey-sigsum-submit --tokens.
+		Prints the DNS TXT record with the rate-limit public key.
+		Never use the Sigsum vendor TKey for it.
+
+		tkey-verification sign-tokens --domain sigsum.tillitis.se --tokens PATH`, progname, data.RateLimitAppTag)
 
 	le.Printf("%s\n\nFlags:\n%s\n", desc, pflag.CommandLine.FlagUsagesWrapped(86))
 }
