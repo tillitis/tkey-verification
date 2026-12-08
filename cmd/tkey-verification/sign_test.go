@@ -5,7 +5,6 @@ package main
 
 import (
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -84,18 +83,32 @@ func TestSelectTKeys(t *testing.T) {
 	}
 }
 
+func writeConfig(t *testing.T, dir string, data []byte) string {
+	t.Helper()
+
+	f, err := os.CreateTemp(dir, "conf-*.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = f.Write(data); err != nil {
+		t.Fatal(err)
+	}
+	if err = f.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	return f.Name()
+}
+
 func TestLoadConfigIgnoreSerials(t *testing.T) {
 	base, err := os.ReadFile("../../tkey-verification.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	path := filepath.Join(t.TempDir(), "conf.yaml")
+	dir := t.TempDir()
 	load := func(extra string) (Conf, error) {
-		if err := os.WriteFile(path, append(append([]byte{}, base...), extra...), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		return loadConfig(path)
+		return loadConfig(writeConfig(t, dir, append(append([]byte{}, base...), extra...)))
 	}
 
 	conf, err := load("")

@@ -30,7 +30,12 @@ func (h *headerTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		h.lock.Unlock()
 	}
 
-	return h.next.RoundTrip(req)
+	resp, err := h.next.RoundTrip(req)
+	if err != nil {
+		return nil, fmt.Errorf("%w", err)
+	}
+
+	return resp, nil
 }
 
 func testLog(t *testing.T) sigsum.Log {

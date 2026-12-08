@@ -24,11 +24,11 @@ func signTokens(dev Device, domain string, tokensPath string, verbose bool) erro
 		return err
 	}
 
-	if err := sigsum.CheckDomain(domain); err != nil {
+	if err = sigsum.CheckDomain(domain); err != nil {
 		return fmt.Errorf("%w", err)
 	}
 
-	if _, err := os.Lstat(tokensPath); err == nil {
+	if _, err = os.Lstat(tokensPath); err == nil {
 		return fmt.Errorf("%s already exists", tokensPath)
 	}
 
@@ -47,7 +47,7 @@ func signTokens(dev Device, domain string, tokensPath string, verbose bool) erro
 	}
 	defer tk.Close()
 
-	if _, err := tk.LoadSignerWithUSS(app.Bin, []byte(data.RateLimitUSSPhrase)); err != nil {
+	if _, err = tk.LoadSignerWithUSS(app.Bin, []byte(data.RateLimitUSSPhrase)); err != nil {
 		return fmt.Errorf("%w", err)
 	}
 	le.Printf("Signing the submit tokens with %s on the TKey with UDI %s\n", app.Tag, tk.Udi.String())
@@ -61,11 +61,11 @@ func signTokens(dev Device, domain string, tokensPath string, verbose bool) erro
 	if err != nil {
 		return fmt.Errorf("%w", err)
 	}
-	if _, err := tokens.WriteTo(f); err != nil {
+	if _, err = tokens.WriteTo(f); err != nil {
 		f.Close()
-		return err
+		return fmt.Errorf("%w", err)
 	}
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		return fmt.Errorf("%w", err)
 	}
 

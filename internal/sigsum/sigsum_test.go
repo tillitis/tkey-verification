@@ -64,8 +64,9 @@ func TestEmbeddedPolicy(t *testing.T) {
 		t.Errorf("policy %q", s.PolicyName)
 	}
 
-	var urls []string
-	for _, log := range s.Policy.GetLogsWithUrl() {
+	logs := s.Policy.GetLogsWithUrl()
+	urls := make([]string, 0, len(logs))
+	for _, log := range logs {
 		urls = append(urls, log.URL)
 	}
 	if len(urls) != 2 {
