@@ -41,10 +41,15 @@ type Log struct {
 	Keys       map[[ed25519.PublicKeySize]byte]PubKey // key -> PubKey
 	SubmitKeys map[sumcrypto.Hash]sumcrypto.PublicKey
 	Policy     *policy.Policy
+	PolicyName string
 }
 
 func (l *Log) String() string {
 	var output strings.Builder
+
+	if l.PolicyName != "" {
+		fmt.Fprintf(&output, "Policy: %s\n", l.PolicyName)
+	}
 
 	output.WriteString("Logs:\n")
 	for _, log := range l.Policy.GetLogsWithUrl() {
@@ -171,12 +176,44 @@ func ParseKeys(r io.Reader, appBins appbins.AppBins) (map[[ed25519.PublicKeySize
 }
 
 func (l *Log) MustDecodeEmbedded() {
-	if err := l.FromString(data.SigsumConf, data.PolicyStr); err != nil {
+	if err := l.FromNamed(data.SigsumConf, data.PolicyName); err != nil {
 		panic(err)
 	}
 }
 
+func (l *Log) FromNamed(sigsumConf string, policyName string) error {
+	if err := l.parseKeys(sigsumConf); err != nil {
+		return err
+	}
+
+	p, err := policy.BuiltinByName(policyName)
+	if err != nil {
+		return fmt.Errorf("builtin Sigsum policy %q: %w", policyName, err)
+	}
+
+	l.Policy = p
+	l.PolicyName = policyName
+
+	return nil
+}
+
 func (l *Log) FromString(sigsumConf string, policyStr string) error {
+	if err := l.parseKeys(sigsumConf); err != nil {
+		return err
+	}
+
+	p, err := policy.ParseConfig(bytes.NewBufferString(policyStr))
+	if err != nil {
+		return fmt.Errorf("%w", err)
+	}
+
+	l.Policy = p
+	l.PolicyName = ""
+
+	return nil
+}
+
+func (l *Log) parseKeys(sigsumConf string) error {
 	// Get all our embedded device apps used for vendor signing
 	appBins, err := appbins.NewAppBins()
 	if err != nil {
@@ -194,12 +231,6 @@ func (l *Log) FromString(sigsumConf string, policyStr string) error {
 	l.SubmitKeys = make(map[sumcrypto.Hash]sumcrypto.PublicKey)
 	for _, key := range keys {
 		l.SubmitKeys[sumcrypto.HashBytes(key.Key[:])] = key.Key
-	}
-
-	// Parse policy
-	l.Policy, err = policy.ParseConfig(bytes.NewBufferString(policyStr))
-	if err != nil {
-		return fmt.Errorf("%w", err)
 	}
 
 	return nil

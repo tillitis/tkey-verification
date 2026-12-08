@@ -54,3 +54,25 @@ func TestParse(t *testing.T) {
 		t.Fatal("wrong number of submit keys parsed")
 	}
 }
+
+func TestEmbeddedPolicy(t *testing.T) {
+	var s Log
+
+	s.MustDecodeEmbedded()
+
+	if s.PolicyName != "sigsum-generic-2025-1" {
+		t.Errorf("policy %q", s.PolicyName)
+	}
+
+	var urls []string
+	for _, log := range s.Policy.GetLogsWithUrl() {
+		urls = append(urls, log.URL)
+	}
+	if len(urls) != 2 {
+		t.Errorf("logs %v", urls)
+	}
+
+	if err := s.FromNamed("", "no-such-policy"); err == nil {
+		t.Error("unknown builtin policy accepted")
+	}
+}
