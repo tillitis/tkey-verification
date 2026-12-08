@@ -19,6 +19,8 @@ tkey\-verification \- sign the identity of a Tillitis TKey.\&
 .PP
 \fBtkey\-verification\fR show\-pubkey [\-\-port port] [\-\-speed speed] \-\-app path
 .PP
+\fBtkey\-verification\fR sign\-tokens [\-\-port port] \-\-domain domain \-\-tokens path
+.PP
 .SH DESCRIPTION
 .PP
 \fBtkey\-verification\fR cryptographically signs an assertion about the
@@ -76,6 +78,43 @@ attempted.\&
 .PP
 .RS 4
 Speed in bit/s of the TKey device port.\&
+.PP
+.RE
+.RE
+\fBsign\-tokens\fR
+.PP
+.RS 4
+Sign a Sigsum submit token for each log in the embedded policy
+and write them to a file for \fBtkey\-sigsum\-submit\fR(1) \fB\-\-tokens\fR.\&
+.PP
+The tokens are signed with the rate\-limit key: the key of the
+app signer\-v1.\&0.\&1, loaded with a USS, on the app vendor TKey, the
+TKey that signs device apps.\& Never use the Sigsum vendor TKey.\&
+It only signs with the TKey with the app vendor TKey\*(Aqs USB
+serial number, built into \fBtkey\-verification\fR.\&
+.PP
+It prints the DNS TXT record with the rate\-limit public key,
+_sigsum_v1.\&\fBdomain\fR, to publish for the logs.\&
+.PP
+Options:
+.PP
+\fB\-\-domain\fR domain
+.PP
+.RS 4
+The domain whose DNS has the rate\-limit public key.\&
+.PP
+.RE
+\fB\-\-tokens\fR path
+.PP
+.RS 4
+Write the tokens to \fBpath\fR.\& It must not exist.\&
+.PP
+.RE
+\fB\-\-port\fR port
+.PP
+.RS 4
+Path to the TKey device port.\& If not given, autodetection will be
+attempted.\&
 .PP
 .RE
 .RE

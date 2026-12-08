@@ -12,6 +12,8 @@ tkey-verification - sign the identity of a Tillitis TKey.
 
 *tkey-verification* show-pubkey [--port port] [--speed speed] --app path
 
+*tkey-verification* sign-tokens [--port port] --domain domain --tokens path
+
 # DESCRIPTION
 
 *tkey-verification* cryptographically signs an assertion about the
@@ -61,6 +63,35 @@ The commands are as follows:
 	*--speed* speed
 
 		Speed in bit/s of the TKey device port.
+
+*sign-tokens*
+
+	Sign a Sigsum submit token for each log in the embedded policy
+	and write them to a file for *tkey-sigsum-submit*(1) *--tokens*.
+
+	The tokens are signed with the rate-limit key: the key of the
+	app signer-v1.0.1, loaded with a USS, on the app vendor TKey, the
+	TKey that signs device apps. Never use the Sigsum vendor TKey.
+	It only signs with the TKey with the app vendor TKey's USB
+	serial number, built into *tkey-verification*.
+
+	It prints the DNS TXT record with the rate-limit public key,
+	_sigsum_v1.*domain*, to publish for the logs.
+
+	Options:
+
+	*--domain* domain
+
+		The domain whose DNS has the rate-limit public key.
+
+	*--tokens* path
+
+		Write the tokens to *path*. It must not exist.
+
+	*--port* port
+
+		Path to the TKey device port. If not given, autodetection will be
+		attempted.
 
 # FILES
 

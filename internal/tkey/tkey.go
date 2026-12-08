@@ -189,6 +189,10 @@ func (t *TKey) MaybeLoadSigner(bin []byte) ([]byte, error) {
 //
 // Returns the public key and any error.
 func (t *TKey) LoadSigner(bin []byte) ([]byte, error) {
+	return t.LoadSignerWithUSS(bin, nil)
+}
+
+func (t *TKey) LoadSignerWithUSS(bin []byte, ussPhrase []byte) ([]byte, error) {
 	var err error
 
 	if err = t.MaybeResetToFW(); err != nil {
@@ -200,8 +204,7 @@ func (t *TKey) LoadSigner(bin []byte) ([]byte, error) {
 		return nil, fmt.Errorf("%w", err)
 	}
 
-	// No USS.
-	if err = t.client.LoadApp(bin, []byte{}); err != nil {
+	if err = t.client.LoadApp(bin, ussPhrase); err != nil {
 		return nil, fmt.Errorf("%w", err)
 	}
 	if t.verbose {
