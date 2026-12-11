@@ -16,7 +16,7 @@ requests to a Sigsum log.\&
 .PP
 \fBtkey-sigsum-submit\fR -h/--help
 .PP
-\fBtkey-sigsum-submit\fR -m directory -n directory -d directory
+\fBtkey-sigsum-submit\fR -m directory -n directory -d directory -t file
 .PP
 .SH DESCRIPTION
 .PP
@@ -46,12 +46,20 @@ Set directory to move submitted files to.\&
 Set directory to write generated verification files in.\&
 .PP
 .RE
+\fB-t\fR | \fB--tokens\fR file
+.PP
+.RS 4
+Send the Sigsum submit tokens in \fBfile\fR to the logs.\& The file is
+made by \fBtkey-verification\fR(1) \fBsign-tokens\fR.\& It must have a
+valid token for every log in the policy.\&
+.PP
+.RE
 .SH EXAMPLES
 .PP
 .nf
 .RS 4
-$ tkey-sigsum-submit -m signatures -n processed -d verifications
-2025/09/10 10:23:23 [INFO] Attempting to submit checksum#1 to log: https://test\&.sigsum\&.org/barreleye
+$ tkey-sigsum-submit -m signatures -n processed -d verifications -t sigsum-tokens
+2025/09/10 10:23:23 [INFO] Attempting to submit checksum#1 to log: https://seasalp\&.glasklar\&.is
 2025/09/10 10:23:23 [INFO] Attempting to retrieve proof for checksum#1
 .fi
 .RE

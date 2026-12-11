@@ -11,12 +11,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 	"time"
 
 	"github.com/tillitis/tkey-verification/internal/appbins"
 	"github.com/tillitis/tkey-verification/internal/data"
+	"github.com/tillitis/tkey-verification/internal/ssh"
 	"github.com/tillitis/tkey-verification/internal/util"
 	sumcrypto "sigsum.org/sigsum-go/pkg/crypto"
 	"sigsum.org/sigsum-go/pkg/key"
@@ -41,23 +41,43 @@ type Log struct {
 	Keys       map[[ed25519.PublicKeySize]byte]PubKey // key -> PubKey
 	SubmitKeys map[sumcrypto.Hash]sumcrypto.PublicKey
 	Policy     *policy.Policy
+	PolicyName string
 }
 
-func (s *Log) String() string {
-	var output string
+func (l *Log) String() string {
+	var output strings.Builder
 
-	output = "Logs:\n"
-	for _, log := range s.Policy.GetLogsWithUrl() {
-		output += fmt.Sprintf("  - Key: %x\n", log.PublicKey)
-		output += fmt.Sprintf("    URL: %v\n\n", log.URL)
+	if l.PolicyName != "" {
+		fmt.Fprintf(&output, "Policy: %s\n", l.PolicyName)
 	}
 
-	output += "Submit keys:\n"
-	for _, key := range s.Keys {
-		output += fmt.Sprintf("  - %s", key)
+	output.WriteString("Logs:\n")
+	for _, log := range l.Policy.GetLogsWithUrl() {
+		fmt.Fprintf(&output, "  - Key: %x\n", log.PublicKey)
+		fmt.Fprintf(&output, "    URL: %v\n\n", log.URL)
 	}
 
-	return output
+	output.WriteString("Submit keys:\n")
+	for _, key := range l.Keys {
+		fmt.Fprintf(&output, "  - %s", key)
+	}
+
+	return output.String()
+}
+
+// FindSSHKey looks for a public key in SSH format and returns a sigsum.PubKey
+func (l *Log) FindSSHKey(sshKey string) (*PubKey, error) {
+	keyIndex, err := ssh.ParsePublicEd25519(sshKey)
+	if err != nil {
+		return nil, fmt.Errorf("%w", err)
+	}
+
+	submitKey, ok := l.Keys[keyIndex]
+	if !ok {
+		return nil, fmt.Errorf("submit key indexed by %x not found", sshKey)
+	}
+
+	return &submitKey, nil
 }
 
 type State int
@@ -155,16 +175,49 @@ func ParseKeys(r io.Reader, appBins appbins.AppBins) (map[[ed25519.PublicKeySize
 	return pubKeys, nil
 }
 
-func (s *Log) FromEmbedded() error {
-	return s.FromString(data.SigsumConf, data.PolicyStr)
+func (l *Log) MustDecodeEmbedded() {
+	if err := l.FromNamed(data.SigsumConf, data.PolicyName); err != nil {
+		panic(err)
+	}
 }
 
-func (s *Log) FromString(sigsumConf string, policyStr string) error {
+func (l *Log) FromNamed(sigsumConf string, policyName string) error {
+	if err := l.parseKeys(sigsumConf); err != nil {
+		return err
+	}
+
+	p, err := policy.BuiltinByName(policyName)
+	if err != nil {
+		return fmt.Errorf("builtin Sigsum policy %q: %w", policyName, err)
+	}
+
+	l.Policy = p
+	l.PolicyName = policyName
+
+	return nil
+}
+
+func (l *Log) FromString(sigsumConf string, policyStr string) error {
+	if err := l.parseKeys(sigsumConf); err != nil {
+		return err
+	}
+
+	p, err := policy.ParseConfig(bytes.NewBufferString(policyStr))
+	if err != nil {
+		return fmt.Errorf("%w", err)
+	}
+
+	l.Policy = p
+	l.PolicyName = ""
+
+	return nil
+}
+
+func (l *Log) parseKeys(sigsumConf string) error {
 	// Get all our embedded device apps used for vendor signing
 	appBins, err := appbins.NewAppBins()
 	if err != nil {
-		fmt.Printf("Failed to init embedded device apps: %v\n", err)
-		os.Exit(1)
+		return fmt.Errorf("failed to init embedded device apps: %w", err)
 	}
 
 	keys, err := ParseKeys(bytes.NewBufferString(sigsumConf), appBins)
@@ -172,18 +225,12 @@ func (s *Log) FromString(sigsumConf string, policyStr string) error {
 		return fmt.Errorf("%w", err)
 	}
 
-	s.Keys = keys
+	l.Keys = keys
 
 	// Transform to Sigsum submitkeys
-	s.SubmitKeys = make(map[sumcrypto.Hash]sumcrypto.PublicKey)
+	l.SubmitKeys = make(map[sumcrypto.Hash]sumcrypto.PublicKey)
 	for _, key := range keys {
-		s.SubmitKeys[sumcrypto.HashBytes(key.Key[:])] = key.Key
-	}
-
-	// Parse policy
-	s.Policy, err = policy.ParseConfig(bytes.NewBufferString(policyStr))
-	if err != nil {
-		return fmt.Errorf("%w", err)
+		l.SubmitKeys[sumcrypto.HashBytes(key.Key[:])] = key.Key
 	}
 
 	return nil
