@@ -82,7 +82,7 @@ func appVendorPort(ports []tkeyclient.SerialPort, path string, serial string) (t
 		if path != "" && p.DevPath != path {
 			continue
 		}
-		if p.SerialNumber == serial {
+		if sameSerial(p.SerialNumber, serial) {
 			found = append(found, p)
 		} else if path != "" {
 			return tkeyclient.SerialPort{}, fmt.Errorf("the TKey on %s has the USB serial number %s, not the app vendor TKey's %s", path, p.SerialNumber, serial)

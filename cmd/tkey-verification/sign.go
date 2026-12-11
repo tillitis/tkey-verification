@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"slices"
 	"strings"
 	"time"
 
@@ -239,9 +238,9 @@ func selectTKeys(devices []tkeyclient.SerialPort, activeSerial string, ignoreSer
 
 	for _, d := range devices {
 		switch {
-		case d.SerialNumber == activeSerial:
+		case sameSerial(d.SerialNumber, activeSerial):
 			vendorDevs = append(vendorDevs, d)
-		case slices.Contains(ignoreSerials, d.SerialNumber):
+		case serialIn(ignoreSerials, d.SerialNumber):
 		default:
 			verDevs = append(verDevs, d)
 		}

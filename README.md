@@ -10,7 +10,7 @@ been tampered with, only that the identity of an app running on it is
 the same and, to a lesser degree, that it still runs the same
 firmware.
 
-*Note well*: If your TKey wasn't provisioned by Tillitis, and instead
+_Note well_: If your TKey wasn't provisioned by Tillitis, and instead
 by another "vendor" like your IT department, you will need to run
 their version of the `tkey-verify` program instead of this one.
 
@@ -29,12 +29,12 @@ There are three programs:
 
 You can download releases of the tools at:
 
-https://github.com/tillitis/tkey-verification/releases
+<https://github.com/tillitis/tkey-verification/releases>
 
 Or use `go install`. If you're an end user you probably only want
 `tkey-verify`, like this:
 
-```
+```text
 $ go install github.com/tillitis/tkey-verification/cmd/tkey-verify@latest
 ```
 
@@ -47,7 +47,7 @@ builds](#releases-of-tkey-verification-and-reproducible-builds) below.
 
 For the typical end user with network access, insert the TKey and run:
 
-```
+```text
 $ tkey-verify
 ```
 
@@ -59,7 +59,7 @@ For use during provisioning, use the `tkey-verification` and
 `tkey-sigsum-submit` programs. See the man pages in
 `doc/tkey-verification.1` and `doc/tkey-sigsum-submit.1` for details.
 
-`tkey-verification` can be used with the *sign* command. This will
+`tkey-verification` can be used with the _sign_ command. This will
 automatically detect the TKey to sign and the TKey to sign with. It
 will produce a submission file with a signed request to log to a
 Sigsum transparency log.
@@ -77,11 +77,13 @@ rate limits.
 `sign-tokens` signs a token for each log in the policy with the
 rate-limit key: the key of `signer-v1.0.1`, loaded with a USS, on the
 app vendor TKey. It only signs with the TKey with the app vendor TKey's
-USB serial number, `AppVendorSerial` in `internal/data/data.go`, never
+USB serial number, `AppVendorSerial` in `internal/data/data.go`, with
+"-" and "_" between the groups the same, as in `activeserial` and
+`ignoreserials`, never
 the Sigsum vendor TKey. It writes the tokens to a new file and prints
 the DNS record with the rate-limit public key:
 
-```
+```text
 $ tkey-verification sign-tokens --domain sigsum.tillitis.se --tokens sigsum-tokens
 Signing the submit tokens with signer-v1.0.1 on the TKey with UDI ...
 Wrote the submit tokens for the 2 logs of the policy sigsum-generic-2025-1 to sigsum-tokens
@@ -96,13 +98,14 @@ log in the policy before submitting.
 Finally, publish the verification files at the URL `tkey-verify` uses.
 For Tillitis, this is:
 
-https://tkey.tillitis.se/verify/UDI-in-hex
+<https://tkey.tillitis.se/verify/UDI-in-hex>
 
 like this:
 
-https://tkey.tillitis.se/verify/0133708100000002
+<https://tkey.tillitis.se/verify/0133708100000002>
 
-This diagram contains an overview of how data flows during provisioning at Tillitis:
+This diagram contains an overview of how data flows during provisioning at
+Tillitis:
 
 ![Data flow during provisioning](signing-procedure.svg)
 
@@ -116,7 +119,7 @@ You need two TKeys. They will be autodetected using USB, so you need
 two physical TKeys. You can't use QEMU. One is used for Sigsum
 signing. The other is a new TKey that you want to authenticate.
 
-```
+```text
 ./tkey-verification sign
 Loading device app built from tag:verisigner-v0.0.3 hash:f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade4189aa4143c1ca8fe82361e3d874b42b0e2404793a170142… ...
 Authenticating 68de5d27-e223-4874-bc76-a54d6e84068f on /dev/ttyACM1
@@ -137,7 +140,7 @@ To submit the TKey Identity using the submit request file, first
 create two empty directories to hold the processed submit request file
 and the generated verification file. Then run `tkey-sigsum-submit`:
 
-```
+```text
 $ mkdir processed-submissions
 $ mkdir verifications
 $ ./tkey-sigsum-submit -m signatures -n processed-submissions -d verifications -t sigsum-tokens
@@ -153,10 +156,10 @@ under verification to get it back to firmware mode.
 Tillitis's own location for verification files and vendor ID are
 constants in `tkey-verify`:
 
-| *name*          | *value*                        |
-|-----------------|--------------------------------|
-| `verifyInfoURL` | https://www.tillitis.se/verify |
-| `vendorID`      | `0x1337`                       |
+| _name_          | _value_                          |
+| --------------- | -------------------------------- |
+| `verifyInfoURL` | <https://www.tillitis.se/verify> |
+| `vendorID`      | `0x1337`                         |
 
 See the top of `cmd/tkey-verify/verify.go`.
 
@@ -168,7 +171,7 @@ You can also run `tkey-verify -d verifications` to point to local
 verification files in a directory rather than requesting them over the
 Internet, but you still have to change `vendorID`:
 
-```
+```text
 $ ./tkey-verify -d verifications
 TKey UDI: 0x0001020304050607(BE) VendorID: 0x0010 ProductID: 8 ProductRev: 3
 Verified Sigsum proof. Submit key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFDZoSX1HYX/ofsSARva4F054DzaKjXQ2vMHcHLaq7sQ sigsum key
@@ -190,7 +193,7 @@ There are some compiled-in assets. Most of these are in
 
 - Vendor public keys: The public key from a vendor TKey used for
   verification. Might be several, including historical keys which are
-  *no longer* used for signing, but still used for verification. See
+  _no longer_ used for signing, but still used for verification. See
   the constant `VendorPubKeys`.
 
 - Sigsum configuration including the Sigsum submit keys which replaces
@@ -221,7 +224,7 @@ The source code from device app `verisigner` binary included under
 
 The source code for the `signer-*` binaries is from:
 
-https://github.com/tillitis/tkey-device-signer
+<https://github.com/tillitis/tkey-device-signer>
 
 Make reproducible builds of these binaries using the tag and building
 with `TKEY_SIGNER_APP_NO_TOUCH=yes`.
@@ -261,7 +264,7 @@ For each public key, provide, in this order:
 - Start time of the key in ISO format like "2025-09-16T08:10:33+02:00".
 - End time in ISO formt.
 
-Note that the device app *must* be known. See [Included device app
+Note that the device app _must_ be known. See [Included device app
 binaries](#included-device-app-binaries).
 
 A test vendor key is provided in `internal/data/data.go`. It contains
@@ -271,7 +274,7 @@ running verisigner v0.0.3.
 If you want to use some other key(s), insert the vendor TKey you want
 to use, then list the public key of the device app you want to use:
 
-```
+```text
 ./tkey-verification show-pubkey --app internal/appbins/bins/signer-v1.0.1.bin
 Public Key, app tag, and app hash for embedded vendor pubkeys follows on stdout:
 03a7bd3be67cb466869904ec14b9974ebcc6e593abdc4151315ace2511b9c94d signer-v1.0.1 cd3c4f433f84648428113bd0a0cc407b2150e925a51b478006321e5a903c1638ce807138d1cc1f8f03cfb6236a87de0febde3ce0ddf177208e5483d1c169bac4
@@ -314,11 +317,11 @@ a timestamp.
 
 For the universal Darwin file, the signature produced by Tillitis
 needs to be removed before it can be compared to one not built and
-released by Tillitis. This can be done using ` codesign
+released by Tillitis. This can be done using `codesign
 --remove-signature path/to/binary`, at least on a Darwin machine.
 
 The releases are published at
-https://github.com/tillitis/tkey-verification/releases with the
+<https://github.com/tillitis/tkey-verification/releases> with the
 binaries and checksum files.
 
 Release v0.0.2-v0.0.3 were built with `make podman` and the
@@ -352,7 +355,7 @@ that file.
 The current set of valid, predefined SPDX identifiers can be found on
 the SPDX License List at:
 
-https://spdx.org/licenses/
+<https://spdx.org/licenses/>
 
 We attempt to follow the [REUSE
 specification](https://reuse.software/).

@@ -59,7 +59,7 @@ const (
 	RateLimitUSSPhrase = "sigsum submit token"
 )
 
-const AppVendorSerial = "a62d11b5-dc12-4840-abbb-f66685f07179"
+const AppVendorSerial = "c23e9662_91d3_4dc9_9d54_6c812fc235d8"
 
 //////////////////////////////////////////////////////////////////////
 /// Firmwares
