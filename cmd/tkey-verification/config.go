@@ -80,7 +80,7 @@ func loadConfig(fn string) (Conf, error) {
 		if s == "" {
 			return conf, errors.New("empty serial in ignoreserials")
 		}
-		if s == conf.ActiveSerial {
+		if sameSerial(s, conf.ActiveSerial) {
 			return conf, errors.New("activeserial is in ignoreserials")
 		}
 	}
