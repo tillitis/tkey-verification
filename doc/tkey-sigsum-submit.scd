@@ -9,7 +9,7 @@ requests to a Sigsum log.
 
 *tkey-sigsum-submit* -h/--help
 
-*tkey-sigsum-submit* -m directory -n directory -d directory
+*tkey-sigsum-submit* -m directory -n directory -d directory -t file
 
 # DESCRIPTION
 
@@ -33,11 +33,17 @@ submit to a Sigsum log. The result is a verification file.
 
 	Set directory to write generated verification files in.
 
+*-t* | *--tokens* file
+
+	Send the Sigsum submit tokens in *file* to the logs. The file is
+	made by *tkey-verification*(1) *sign-tokens*. It must have a
+	valid token for every log in the policy.
+
 # EXAMPLES
 
 ```
-$ tkey-sigsum-submit -m signatures -n processed -d verifications
-2025/09/10 10:23:23 [INFO] Attempting to submit checksum#1 to log: https://test.sigsum.org/barreleye
+$ tkey-sigsum-submit -m signatures -n processed -d verifications -t sigsum-tokens
+2025/09/10 10:23:23 [INFO] Attempting to submit checksum#1 to log: https://seasalp.glasklar.is
 2025/09/10 10:23:23 [INFO] Attempting to retrieve proof for checksum#1
 ```
 

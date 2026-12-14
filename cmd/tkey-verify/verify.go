@@ -11,7 +11,6 @@ import (
 	"path"
 
 	"github.com/tillitis/tkey-verification/internal/appbins"
-	"github.com/tillitis/tkey-verification/internal/data"
 	"github.com/tillitis/tkey-verification/internal/firmware"
 	"github.com/tillitis/tkey-verification/internal/sigsum"
 	"github.com/tillitis/tkey-verification/internal/ssh"
@@ -24,6 +23,25 @@ import (
 
 const verifyInfoURL = "https://www.tillitis.se/verify"
 const vendorID = 0x1337
+
+// productIDCastorTK11 is the UDI product ID of Castor's TK-1.1, which
+// tkeyclient doesn't name yet.
+const productIDCastorTK11 = 4
+
+// sigsumFor returns whether a TKey with the UDI product ID productID
+// is verified with a Sigsum proof, on Castor, or with a vendor
+// signature, on Bellatrix, and false for known if it doesn't know the
+// product.
+func sigsumFor(productID uint8) (sigsum, known bool) {
+	switch productID {
+	case tkeyclient.UDIPIDBellatrix:
+		return false, true
+	case tkeyclient.UDIPIDCastor, productIDCastorTK11:
+		return true, true
+	}
+
+	return false, false
+}
 
 func verifyShowURL(dev Device, verifyBaseURL string) {
 	// Connect to a TKey
@@ -67,7 +85,7 @@ func verifyShowURL(dev Device, verifyBaseURL string) {
 func verify(dev Device, verbose bool, baseDir string, verifyBaseURL string, useSigsum bool) {
 	var firmwares firmware.Firmwares
 
-	firmwares.MustDecodeString(data.FirmwaresConf)
+	firmwares.MustDecodeEmbedded()
 
 	appBins, err := appbins.NewAppBins()
 	if err != nil {
@@ -82,10 +100,7 @@ func verify(dev Device, verbose bool, baseDir string, verifyBaseURL string, useS
 	}
 
 	var log sigsum.Log
-	if err = log.FromEmbedded(); err != nil {
-		missing("Sigsum configuration missing")
-		os.Exit(1)
-	}
+	log.MustDecodeEmbedded()
 
 	// Connect to a TKey
 	tk, err := tkey.NewTKey(dev.Path, dev.Speed, verbose)
@@ -99,22 +114,29 @@ func verify(dev Device, verbose bool, baseDir string, verifyBaseURL string, useS
 		os.Exit(code)
 	}
 
+	// Possibly reset to firmware
+	if err = tk.MaybeResetToFW(); err != nil {
+		commFailed(err.Error())
+		os.Exit(1)
+	}
+
+	if tk.Udi, err = tk.GetUDI(); err != nil {
+		commFailed(err.Error())
+		os.Exit(1)
+	}
+
 	le.Printf("TKey UDI: %s\n", tk.Udi.String())
 
 	if tk.Udi.VendorID != vendorID {
-		le.Printf("Unknown Vendor ID")
+		le.Printf("Unknown Vendor ID: %s", tk.Udi.String())
 		exit(1)
 	}
 
 	// Castor means we demand a Sigsum proof. Bellatrix means
 	// vendor signature. Unless sigsum is forced.
 	if !useSigsum {
-		switch tk.Udi.ProductID {
-		case tkeyclient.UDIPIDBellatrix:
-			useSigsum = false
-		case tkeyclient.UDIPIDCastor:
-			useSigsum = true
-		default:
+		var known bool
+		if useSigsum, known = sigsumFor(tk.Udi.ProductID); !known {
 			// Not sure!
 			le.Printf("Unknown Product ID: Don't know if we need signature or Sigsum proof.")
 			exit(1)

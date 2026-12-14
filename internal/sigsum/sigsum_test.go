@@ -10,9 +10,13 @@ import (
 func TestParseEmbedded(t *testing.T) {
 	var s Log
 
-	if err := s.FromEmbedded(); err != nil {
-		t.Fatal(err)
-	}
+	defer func() {
+		if recover() != nil {
+			t.FailNow()
+		}
+	}()
+
+	s.MustDecodeEmbedded()
 }
 
 const sigsumConf = `tillitis-sigsum-test
@@ -48,5 +52,28 @@ func TestParse(t *testing.T) {
 
 	if len(s.Keys) != 2 {
 		t.Fatal("wrong number of submit keys parsed")
+	}
+}
+
+func TestEmbeddedPolicy(t *testing.T) {
+	var s Log
+
+	s.MustDecodeEmbedded()
+
+	if s.PolicyName != "sigsum-generic-2025-1" {
+		t.Errorf("policy %q", s.PolicyName)
+	}
+
+	logs := s.Policy.GetLogsWithUrl()
+	urls := make([]string, 0, len(logs))
+	for _, log := range logs {
+		urls = append(urls, log.URL)
+	}
+	if len(urls) != 2 {
+		t.Errorf("logs %v", urls)
+	}
+
+	if err := s.FromNamed("", "no-such-policy"); err == nil {
+		t.Error("unknown builtin policy accepted")
 	}
 }
