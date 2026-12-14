@@ -16,6 +16,8 @@
   TKeys.
 - Bump Go package tkeyclient to v1.2.0
 - Change license to BSD-2-Clause.
+- tkey-verify knows Castor's TK-1.1, product ID 4, and demands a Sigsum
+  proof for it, as for the TK-1Q.
 
 ## v1.0.0
 
