@@ -24,6 +24,25 @@ import (
 const verifyInfoURL = "https://www.tillitis.se/verify"
 const vendorID = 0x1337
 
+// productIDCastorTK11 is the UDI product ID of Castor's TK-1.1, which
+// tkeyclient doesn't name yet.
+const productIDCastorTK11 = 4
+
+// sigsumFor returns whether a TKey with the UDI product ID productID
+// is verified with a Sigsum proof, on Castor, or with a vendor
+// signature, on Bellatrix, and false for known if it doesn't know the
+// product.
+func sigsumFor(productID uint8) (sigsum, known bool) {
+	switch productID {
+	case tkeyclient.UDIPIDBellatrix:
+		return false, true
+	case tkeyclient.UDIPIDCastor, productIDCastorTK11:
+		return true, true
+	}
+
+	return false, false
+}
+
 func verifyShowURL(dev Device, verifyBaseURL string) {
 	// Connect to a TKey
 	tk, err := tkey.NewTKey(dev.Path, dev.Speed, false)
@@ -116,12 +135,8 @@ func verify(dev Device, verbose bool, baseDir string, verifyBaseURL string, useS
 	// Castor means we demand a Sigsum proof. Bellatrix means
 	// vendor signature. Unless sigsum is forced.
 	if !useSigsum {
-		switch tk.Udi.ProductID {
-		case tkeyclient.UDIPIDBellatrix:
-			useSigsum = false
-		case tkeyclient.UDIPIDCastor:
-			useSigsum = true
-		default:
+		var known bool
+		if useSigsum, known = sigsumFor(tk.Udi.ProductID); !known {
 			// Not sure!
 			le.Printf("Unknown Product ID: Don't know if we need signature or Sigsum proof.")
 			exit(1)
