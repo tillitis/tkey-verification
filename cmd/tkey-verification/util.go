@@ -47,7 +47,7 @@ func builtWith() {
 	}
 
 	fmt.Printf(`Built with:
-Supported verisigner-app tags:
+Supported signer-app tags:
   %s
 Known vendor signing keys:
   %s
@@ -71,8 +71,8 @@ Commands:
 
   verify        Verify that a TKey is genuine by extracting the TKey UDI and using it
                 to fetch the verification data, including tag and signature from the
-                web. Then running the correct verisigner-app on the TKey, extracting
-                the public key and verifying it using the vendor's signing public key.
+                web. Then running the correct signer-app on the TKey, extracting the
+                public key and verifying it using the vendor's signing public key.
 
                 The flags --show-url and --base-dir can be used to show the URL for
                 downloading the verification data on one machine, and verifying the

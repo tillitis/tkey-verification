@@ -31,9 +31,6 @@ gon.hcl
 .clang-format
 cmd/tkey-verification/bins/signer-v1.0.1.bin
 cmd/tkey-verification/bins/signer-v1.0.1.bin.sha512
-cmd/tkey-verification/bins/verisigner-v0.0.3.bin
-cmd/tkey-verification/bins/verisigner-v0.0.3.bin.deps
-cmd/tkey-verification/bins/verisigner-v0.0.3.bin.sha512
 cmd/tkey-verification/vendor-signing-pubkeys.txt
 release-builds/tkey-verification_0.0.2_linux-amd64.sha512
 release-builds/tkey-verification_0.0.2_macos-amd64.sha512

@@ -158,7 +158,7 @@ func (t TKey) Sign(message []byte) ([]byte, error) {
 }
 
 // GetFirmwareHash connects to a TKey and asks an already running
-// verisigner-app for a hash (sha512) of the TKey's firmware binary.
+// signer-app for a hash (sha512) of the TKey's firmware binary.
 func (t TKey) GetFirmwareHash(firmwareSize int) ([]byte, error) {
 	fwHash, err := t.signer.GetFWDigest(firmwareSize)
 	if err != nil {

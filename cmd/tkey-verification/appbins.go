@@ -20,6 +20,9 @@ type AppBin struct {
 	Bin []byte // Actual binary of device app
 }
 
+// Hash of revoked app verisigner-0.0.3
+var revokedVerisignerHash = "f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade4189aa4143c1ca8fe82361e3d874b42b0e2404793a170142"
+
 func (a *AppBin) String() string {
 	return fmt.Sprintf("tag:%s hash:%0x…", a.Tag, a.Hash()[:16])
 }
@@ -37,6 +40,11 @@ type AppBins struct {
 func (a AppBins) Get(hash string) (AppBin, error) {
 	if val, ok := a.Bins[hash]; ok {
 		return val, nil
+	}
+
+	// If not found, check for revoked apps
+	if hash == revokedVerisignerHash {
+		return AppBin{}, ErrRevokedApp
 	}
 
 	return AppBin{}, ErrNotFound

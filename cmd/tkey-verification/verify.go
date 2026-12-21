@@ -97,6 +97,11 @@ func verify(dev Device, verbose bool, showURLOnly bool, baseDir string, verifyBa
 	}
 
 	appBin, err := appBins.Get(verification.AppHash)
+	if err == ErrRevokedApp {
+		le.Printf("ERROR: Support for verifying this TKey is dropped due to a vulnerability, see Security Bulletin 261208-1\nTo verify this TKey use version 1.0.0.\n")
+		exit(1)
+	}
+
 	if err != nil {
 		notFound("upstream app digest unknown")
 		exit(1)

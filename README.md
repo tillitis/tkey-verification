@@ -40,8 +40,6 @@ you won't get the tag in `--version`.
 - "signing server": An HSM-like machine providing signatures over
   messages and producing files to be uploaded to some database.
 - "signer": A device app used for confirming the TKey's identity,
-  right now either verisigner (source in older versions in this
-  repository, look for verisigner tags) or
   [tkey-device-signer](https://github.com/tillitis/tkey-device-signer).
 - "signer public key": The public key of signer running on the device
   under verification.
@@ -129,10 +127,6 @@ in-depth notes on the program.
 The device apps used for signing is included in binary form under
 `cmd/tkey-verification/bins/`.
 
-Reproducible versions of the device app `verisigner` binary included
-in this repo can be built from earlier verisigner tags. Checkout the
-wanted tag and follow the instructions there.
-
 The [signer](https://github.com/tillitis/tkey-device-signer) binary
 can be built reproducible from the tags mentioned in the `bins`
 directory. Please note that you have to build without touch
@@ -178,14 +172,10 @@ $ make certs
 
   ```
   $ ./tkey-verification remote-sign --config tkey-verification.yaml.example-remote-sign
-  Auto-detected serial port /dev/ttyACM0
-  Connecting to device on serial port /dev/ttyACM0 ...
-  Firmware name0:'tk1 ' name1:'mkdf' version:4
-  Loading verisigner-app built from tag:verisigner-v0.0.1 hash:9598910ec9ebe2504a5f894de6f8e067… ...
-  App loaded.
-  App name0:'veri' name1:'sign' version:1
-  TKey UDI: 0x0001020304050607(BE) VendorID: 0x0010 ProductID: 8 ProductRev: 3
-  TKey firmware with size:3204 and verified hash:31accb1c40febc2bf02f48656a943336…
+  Loading device app built from tag:signer-v1.0.1 hash:cd3c4f433f84648428113bd0a0cc407b… ...
+  TKey UDI: 0x0001020304050607(BE) VendorID: 0x1337 ProductID: 2 ProductRev: 1
+  TKey firmware with size:4192 and verified hash:3769540390ee3d990ea3f9e4cc9a0d1a…
+  signature: 903f14a57f65f7a4814c7461b04ff1bf4f28191e02f2af6e5a64b7b58b6e8bf10b3fed0c74acc69846c27f292ba872e3b78e9c992ce706da5824f01e68361701
   Remote Sign was successful
   ```
 
@@ -225,7 +215,7 @@ can be different from the tag used for device signing.
 
 A test file is provided in `test-vendor-signing-pubkeys.txt`. It
 contains the default public key of our QEMU machine, which is
-generated when running verisigner v0.0.3.
+generated when running signer-v1.0.1.
 
 If you want to use some other key(s) this is how:
 
@@ -272,8 +262,8 @@ Example file content:
 ```
 {
   "timestamp": "2023-03-03T09:31:51Z",
-  "apptag": "verisigner-v0.0.1",
-  "apphash": "9598910ec9ebe2504a5f894de6f8e0677dc94c156c7bd6f7e805a35354b3c85daa4ca66ab93f4d75221b501def457b4cafc933c6cdcf16d1eb8ccba6cccf6630",
+  "apptag": "signer-v1.0.1",
+  "apphash": "cd3c4f433f84648428113bd0a0cc407b2150e925a51b478006321e5a903c1638ce807138d1cc1f8f03cfb6236a87de0febde3ce0ddf177208e5483d1c169bac4",
   "signature": "db4e7a72b720b33f6d4887df0f9dcdd6988ca8adb6b0042d8e8c92b5be3e4e39d908f166d093f3ab20880102d43a2b0c8e31178ab7cdb59977dcf7204116cc0c"
 }
 ```

@@ -23,6 +23,7 @@ const (
 	ErrInternal           = constError("internal error")
 	ErrIO                 = constError("I/O error")
 	ErrWrongFirmware      = constError("not expected firmware")
+	ErrRevokedApp         = constError("App revoked")
 )
 
 // More complex errors get their own type below
