@@ -7,7 +7,7 @@ package data
 /// Vendor key
 //////////////////////////////////////////////////////////////////////
 
-const VendorPubKeys = `14274d3570097aea209af1c23b64aa439a4d0d32c62735c5f6d6a29600c9a275 verisigner-v0.0.3 f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade4189aa4143c1ca8fe82361e3d874b42b0e2404793a170142`
+const VendorPubKeys = `53f35e2177b2523fc6604c4022f1e00e741f7e33cb109044b9af5b57db12ce73 signer-v1.0.1 cd3c4f433f84648428113bd0a0cc407b2150e925a51b478006321e5a903c1638ce807138d1cc1f8f03cfb6236a87de0febde3ce0ddf177208e5483d1c169bac4`
 
 //////////////////////////////////////////////////////////////////////
 /// Sigsum
