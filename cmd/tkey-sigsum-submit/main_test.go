@@ -213,7 +213,8 @@ func copyFile(dstPath string, srcPath string) {
 		panic(msg)
 	}
 
-	if !strings.HasPrefix(dstPath, "/tmp") {
+	// Linux uses /tmp and macos /var
+	if !strings.HasPrefix(dstPath, "/tmp") && !strings.HasPrefix(dstPath, "/var") {
 		panic("unsafe input")
 	}
 
