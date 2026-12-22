@@ -95,12 +95,12 @@ signing. The other is a new TKey that you want to authenticate.
 
 ```
 ./tkey-verification sign
-Loading device app built from tag:verisigner-v0.0.3 hash:f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade4189aa4143c1ca8fe82361e3d874b42b0e2404793a170142… ...
+Loading device app built from tag:signer-v1.0.1 hash:cd3c4f433f84648428113bd0a0cc407b2150e925a51b478006321e5a903c1638ce807138d1cc1f8f03cfb6236a87de0febde3ce0ddf177208e5483d1c169bac4… ...
 Authenticating 68de5d27-e223-4874-bc76-a54d6e84068f on /dev/ttyACM1
 TKey UDI: 0x073570c004050607(BE) VendorID: 0x7357 ProductID: 3 ProductRev: 0
 TKey firmware with size:7564 and verified hash:df1944097586096071220bb551a4e53d…
 Going to sign for TKey with UDI:073570c004050607(BE) apptag:signer-tkey-verification-2 apphash:fd1bb113cad8373d3fef85ffbc5ff4bd…
-Sigsum signing: tillitis-sigsum-test using app verisigner-v0.0.3: bafad44ff50015ed07e82c11c1a99fa908424f57c49c14a5fe67a596a4dc0f26
+Sigsum signing: tillitis-sigsum-test using app signer-v1.0.1: bafad44ff50015ed07e82c11c1a99fa908424f57c49c14a5fe67a596a4dc0f26
   Valid: 2025-09-16T08:10:33+02:00 - 2125-09-16T08:11:33+02:00
 ```
 
@@ -194,9 +194,6 @@ The device apps used for signing is included in binary form under
 - `name-tag.sha512`, like `signer-v1.0.1.bin.sha512`: the SHA-512
   digest of the above file to help ensure we don't make mistakes.
 
-The source code from device app `verisigner` binary included under
-`bins` can be found using the `verisigner-` tags in this repo.
-
 The source code for the `signer-*` binaries is from:
 
 https://github.com/tillitis/tkey-device-signer
@@ -244,7 +241,7 @@ binaries](#included-device-app-binaries).
 
 A test vendor key is provided in `internal/data/data.go`. It contains
 the default public key of our QEMU emulator, which is generated when
-running verisigner v0.0.3.
+running signer-v1.0.1.
 
 If you want to use some other key(s), insert the vendor TKey you want
 to use, then list the public key of the device app you want to use:

@@ -9,9 +9,6 @@ package data
 
 const VendorPubKeys = `14274d3570097aea209af1c23b64aa439a4d0d32c62735c5f6d6a29600c9a275 verisigner-v0.0.3 f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade4189aa4143c1ca8fe82361e3d874b42b0e2404793a170142`
 
-// Test vendor key.
-// const VendorPubKeys = `50d9a125f51d85ffa1fb12011bdae05d39e03cda2a35d0daf3077072daabbb10 verisigner-v0.0.3 f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade4189aa4143c1ca8fe82361e3d874b42b0e2404793a170142`
-
 //////////////////////////////////////////////////////////////////////
 /// Sigsum
 //////////////////////////////////////////////////////////////////////
@@ -24,30 +21,12 @@ const VendorPubKeys = `14274d3570097aea209af1c23b64aa439a4d0d32c62735c5f6d6a2960
 // - start time
 // - end time
 
-// const SigsumConf = `
-// # This Sigsum submit key is the exact same key as the first vendor pubkey above
-// tillitis-sigsum1
-// ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIONFrsjCVeDB3KwJVsfr/kphaZZZ9Sypuu42ahZBjeya sigsum key
-// verisigner-v0.0.3
-// f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade4189aa4143c1ca8fe82361e3d874b42b0e2404793a170142
-// `
-
-// // Test Sigsum submit key corresponding to verisigner-0.3 running on QEMU with test UDS.
-// const SigsumConf = `
-// tillitis-sigsum-test
-// ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFDZoSX1HYX/ofsSARva4F054DzaKjXQ2vMHcHLaq7sQ sigsum key
-// verisigner-v0.0.3
-// f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade4189aa4143c1ca8fe82361e3d874b42b0e2404793a170142
-// 2025-09-16T08:10:33+02:00
-// 2125-09-16T08:11:33+02:00
-// `
-
-// Test Sigsum submit key corresponding to verisigner-0.3 running on MC's TKey
+// Test Sigsum submit, DJ's key
 const SigsumConf = `
 tillitis-sigsum-test
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILr61E/1ABXtB+gsEcGpn6kIQk9XxJwUpf5npZak3A8m sigsum key
-verisigner-v0.0.3
-f8ecdcda53a296636a0297c250b27fb649860645626cc8ad935eabb4c43ea3e1841c40300544fade4189aa4143c1ca8fe82361e3d874b42b0e2404793a170142
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM7Wp8tLcGTu7w1NKAdnvMxfffNPLIVbR/R9HFajbBai sigsum key
+signer-v1.0.1
+cd3c4f433f84648428113bd0a0cc407b2150e925a51b478006321e5a903c1638ce807138d1cc1f8f03cfb6236a87de0febde3ce0ddf177208e5483d1c169bac4
 2025-09-16T08:10:33+02:00
 2125-09-16T08:11:33+02:00
 `
