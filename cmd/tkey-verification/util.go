@@ -42,7 +42,7 @@ func builtWith() {
 	}
 
 	fmt.Printf(`Built with:
-Supported verisigner-app tags:
+Supported signer-app tags:
   %s
 Known vendor signing keys:
   %s

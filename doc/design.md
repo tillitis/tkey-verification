@@ -249,9 +249,7 @@ Detailed step-by-step security protocol.
 - "signing server": An HSM-like machine providing signatures over
   messages and producing files to be uploaded to some database.
 - "signer": A device app used for confirming the TKey's identity,
-  right now either verisigner (source in older versions in this
-  repository, look for verisigner tags) or
-  [tkey-device-signer](https://github.com/tillitis/tkey-device-signer).
+  right now [tkey-device-signer](https://github.com/tillitis/tkey-device-signer).
 - "signer public key": The public key of signer running on the device
   under verification.
 - "vendor's public key": The public key of the vendor, typically

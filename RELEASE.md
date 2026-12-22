@@ -19,6 +19,23 @@
 - tkey-verify knows Castor's TK-1.1, product ID 4, and demands a Sigsum
   proof for it, as for the TK-1Q.
 
+## v1.1.0
+
+This release revokes the verisigner v0.0.3 signer app due to an
+vulnerability, see [Security
+Bulletin 261208-1](https://bugbounty.tillitis.se/security-bulletins/tillitis-security-bulletin-261208-1)
+for more information.
+
+- Roll vendor-signing pubkey to signer-v1.0.1.
+- Remove the verisigner-v0.0.3 device app binary.
+- Rejects the verisigner-v0.0.3 digest at verification and gives the
+  user a message on how to procceed.
+- Update docs, examples, and test vectors to refer only to
+  signer-v1.0.1.
+
+See [complete
+changelog](https://github.com/tillitis/tkey-verification/compare/v1.0.0...v1.1.0).
+
 ## v1.0.0
 
 This version brings a lot of refactoring, aiming at simplifying
